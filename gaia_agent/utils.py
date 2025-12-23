@@ -68,7 +68,7 @@ def summarize_content(
         try:
             summarizer_response = summarizer_llm.invoke(
                 load_prompt_template(
-                    "gaia_agent/prompts/summary-agent-prompt.txt",
+                    "prompts/summary-agent-prompt.txt",
                     {
                         "previous_summary": summary,
                         "summary_focus": summary_focus,
