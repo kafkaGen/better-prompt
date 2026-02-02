@@ -23,6 +23,9 @@ def split_dataset() -> None:
     random.shuffle(train_data)
     random.shuffle(val_data)
 
+    train_data = train_data[-35:]
+    val_data = val_data[-35:]
+
     print(f"Train data: {len(train_data)}")
     print(f"Val data: {len(val_data)}")
 

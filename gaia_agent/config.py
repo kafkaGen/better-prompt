@@ -15,14 +15,14 @@ class Config(BaseSettings):
     e2b_api_key: SecretStr
 
     # main agent
-    model: str = "gpt-4.1"
+    model: str = "gpt-5.1"
     model_settings: dict = {
         "temperature": 0.3,
     }
 
     # summarization
     summarizer_llm_config: dict = {
-        "model": "gpt-4o-mini",
+        "model": "gpt-5-mini",
         "temperature": 0.3,
     }
     min_content_length: int = 100
