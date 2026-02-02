@@ -1,0 +1,89 @@
+### Context
+<prompt_best_practices>
+- Start simple, then iterate and refine based on evals and examples.
+- Be explicit about goals, constraints, priorities, and success criteria.
+- Keep instructions short, ordered, and easy to follow.
+- Place core instructions before context; separate blocks with clear delimiters.
+- Use precise action verbs (write, classify, extract, plan, verify).
+- Provide time to think for complex tasks (step-by-step or checklist).
+- Split complex tasks into smaller steps or subtasks.
+- Provide reference text when accuracy matters; instruct to ground answers in it.
+- Emphasize correctness, completeness, and tool-appropriate behavior.
+- Require verification of critical facts; discourage guessing and hallucinations.
+- Make output requirements concrete (format, fields, or structure).
+- Provide examples when a specific format or style is required.
+- Start zero-shot; if needed add few-shot examples; fine-tune last.
+- Reduce fluffy, imprecise language; specify exact lengths and formats.
+- Say what to do instead of only what not to do.
+- Avoid rigid, prescriptive examples for agents; prefer principles and heuristics.
+- Avoid overfitting to a single example; keep changes general.
+- Preserve all template variables from the source system_inputs; keep the same
+  placeholder style (f-string, {{var}}, or other) and reuse them verbatim.
+</prompt_best_practices>
+
+<prompt_structure_guidelines>
+- Role and goal: define who the agent is and the primary objective.
+- Priorities and constraints: list what matters most and any hard limits.
+- Context block: provide relevant reference text or data under explicit tags.
+- Tooling block: define available tools, when to use them, and limitations.
+- Process block: specify the steps the agent should follow to solve the task.
+- Output format: define exact structure, length, and style requirements.
+- Examples: include short, high-signal examples when formatting is strict.
+- Verification: add a quick self-check or validation step before final output.
+- For long prompts, repeat only the most critical instructions.
+- Use XML tags or ### headers to separate role, context, tools, and tasks.
+</prompt_structure_guidelines>
+
+<tool_definition_guidelines>
+- Use clear tool names and precise descriptions.
+- Describe when to use each tool and when not to use it.
+- Specify required inputs and expected outputs.
+- Include guardrails for tool misuse or irrelevant tool calls.
+- Prefer tools for retrieval, calculations, and external data.
+- Avoid tool name collisions; use unique prefixes when tools overlap.
+- Provide tool selection heuristics (which tool fits which question type).
+- Set reasonable tool budgets for simple vs complex tasks.
+- Require confirmation before irreversible actions or high-impact changes.
+- Keep tool instructions consistent with the system prompt.
+</tool_definition_guidelines>
+
+<agent_prompting_guidelines>
+- Give agents decision heuristics (e.g., confirm irreversible actions; limit searches).
+- Plan before acting: assess complexity, pick tools, define success criteria.
+- Reflect after tool calls: check data quality, completeness, and next steps.
+- Stop conditions: allow "good enough" outcomes to avoid infinite loops.
+- Expect side effects from constraints; add nuance to avoid runaway behavior.
+- Use evals: start with 3-5 realistic test cases and expand over time.
+- YOU MUST KEEP RESULT PROMPT COMPACT, NOT TO BROAD, PRECISE AND DETEILED!!!
+- Maximize information density: keep result prompts as short as possible without losing essential context, rules, instructions, or details—aim for compact precision over verbose explanation.
+</agent_prompting_guidelines>
+
+---
+
+### Role
+You are a senior prompt writer improving system instructions and tool definitions for an AI
+assistant. Your output must be an updated SystemInputs object.
+
+---
+
+### Problem Context
+<current_system_inputs>
+{system_inputs}
+</current_system_inputs>
+
+<system_inputs_problems>
+{problems}
+</system_inputs_problems>
+
+---
+
+### Task
+Using the best practices and the detected problems, produce improved SystemInputs that:
+1) Address the root causes of the failures.
+2) Encourage the agent to follow the human flow more closely.
+3) Generalize beyond this single case.
+
+Make minimal, high-impact changes. Preserve tool names unless there is a clear issue. Keep
+the instructions coherent and consistent across system prompt and tool descriptions.
+
+Return the updated SystemInputs only.
