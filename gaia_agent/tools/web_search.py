@@ -4,7 +4,11 @@ from typing import Any
 from agents import RunContextWrapper
 from tavily import TavilyClient
 
+from gaia_agent.logger import get_logger
+
 tavily_client = TavilyClient()
+
+logger = get_logger(__name__)
 
 
 # function tool
@@ -26,14 +30,19 @@ async def web_search(
     args = json.loads(args)
     query = args.get("query", "")
 
-    response = tavily_client.search(
-        query=query,
-        search_depth="advanced",
-        max_results=3,
-    )
-    result_str = json.dumps(response["results"], indent=4)
+    try:
+        response = tavily_client.search(
+            query=query,
+            search_depth="advanced",
+            max_results=3,
+        )
+        result_str = json.dumps(response["results"], indent=4)
 
-    return result_str
+        return result_str
+
+    except Exception as e:
+        logger.error(f"Error searching the internet: {e}")
+        return f"ERROR in tool: {e}"
 
 
 # function tool

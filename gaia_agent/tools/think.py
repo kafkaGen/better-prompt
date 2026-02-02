@@ -1,5 +1,14 @@
+import json
+from typing import Any
+
+from agents import RunContextWrapper
+
+
 # function tool
-def think(thought: str) -> str:
+async def think(
+    ctx: RunContextWrapper[Any],
+    args: str,
+) -> str:
     """
     Pause to think, plan, and reflect on tasks or problems before taking action.
 
@@ -16,4 +25,6 @@ def think(thought: str) -> str:
             - Reflection on tool results and next actions
             - Strategic thinking about approach or methodology
     """
+    args = json.loads(args)
+    thought = args.get("thought", "")
     return thought

@@ -4,6 +4,10 @@ from typing import Any
 from agents import RunContextWrapper
 from e2b_code_interpreter import Sandbox
 
+from gaia_agent.logger import get_logger
+
+logger = get_logger(__name__)
+
 
 # function tool
 async def python_calculator(
@@ -32,27 +36,31 @@ async def python_calculator(
     args = json.loads(args)
     python_code = args.get("python_code", "")
 
-    sbx = Sandbox.create()
-    run_result = sbx.run_code(python_code, timeout=30)
+    try:
+        sbx = Sandbox.create()
+        run_result = sbx.run_code(python_code, timeout=30)
 
-    execution_response = ""
-    if run_result.results:
-        execution_response += (
-            "\n<code_return>\n"
-            + "\n".join([r.text for r in run_result.results])
-            + "\n</code_return>\n"
-        )
-    if run_result.logs.stdout:
-        execution_response += (
-            "\n<stdout>\n" + "".join(run_result.logs.stdout) + "\n</stdout>\n"
-        )
-    if run_result.logs.stderr:
-        execution_response += (
-            "\n<stderr>\n" + "".join(run_result.logs.stderr) + "\n</stderr>\n"
-        )
-    if run_result.error:
-        execution_response += (
-            "\n<error>\n" + run_result.error.traceback + "\n</error>\n"
-        )
+        execution_response = ""
+        if run_result.results:
+            execution_response += (
+                "\n<code_return>\n"
+                + "\n".join([r.text for r in run_result.results])
+                + "\n</code_return>\n"
+            )
+        if run_result.logs.stdout:
+            execution_response += (
+                "\n<stdout>\n" + "".join(run_result.logs.stdout) + "\n</stdout>\n"
+            )
+        if run_result.logs.stderr:
+            execution_response += (
+                "\n<stderr>\n" + "".join(run_result.logs.stderr) + "\n</stderr>\n"
+            )
+        if run_result.error:
+            execution_response += (
+                "\n<error>\n" + run_result.error.traceback + "\n</error>\n"
+            )
 
-    return execution_response.strip()
+        return execution_response.strip()
+    except Exception as e:
+        logger.error(f"Error executing Python code: {e}")
+        return f"ERROR in tool: {e}"

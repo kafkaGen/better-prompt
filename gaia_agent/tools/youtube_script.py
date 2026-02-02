@@ -20,9 +20,9 @@ yta = YouTubeTranscriptApi()
 def get_video_id(video_url: str) -> str:
     try:
         if "v=" in video_url:
-            video_id = video_url.split("v=")[1].split("&")[0]
+            video_id = video_url.split("v=")[1].split("&")[0][:11]
         elif "youtu.be" in video_url:
-            video_id = video_url.split("/")[-1].split("?")[0]
+            video_id = video_url.split("/")[-1].split("?")[0][:11]
         else:
             raise InvalidYouTubeVideoURL(f"Invalid video URL: {video_url}")
     except (IndexError, InvalidYouTubeVideoURL) as e:
@@ -82,30 +82,34 @@ async def get_youtube_video_content(
     summary_focus = args.get("summary_focus")
 
     try:
-        video_id = get_video_id(video_url)
-    except InvalidYouTubeVideoURL as e:
-        logger.error(f"Error getting YouTube video ID: {e}")
-        summary = f"ERROR: {e}"
-        return summary
+        try:
+            video_id = get_video_id(video_url)
+        except InvalidYouTubeVideoURL as e:
+            logger.error(f"Error getting YouTube video ID: {e}")
+            summary = f"ERROR: {e}"
+            return summary
 
-    try:
-        video_transcript = get_youtube_transcript(video_id)
-    except YouTubeTranscriptApiException as e:
-        logger.error(f"Unable to fetch YouTube transcript: {e}")
-        summary = (
-            "ERROR: Unable to fetch YouTube transcript to video with URL "
-            f"{video_url}. Mostly video is unavailable."
-        )
-        return summary
+        try:
+            video_transcript = get_youtube_transcript(video_id)
+        except YouTubeTranscriptApiException as e:
+            logger.error(f"Unable to fetch YouTube transcript: {e}")
+            summary = (
+                "ERROR: Unable to fetch YouTube transcript to video with URL "
+                f"{video_url}. Mostly video is unavailable."
+            )
+            return summary
 
-    try:
-        video_title = get_youtube_title(video_url)
+        try:
+            video_title = get_youtube_title(video_url)
+        except Exception as e:
+            logger.error(f"Error getting YouTube video title: {e}")
+            video_title = ""
+
+        content = f"{video_title}\n\n{video_transcript}".strip()
+
+        summary = summarize_content(content, summary_focus)
+
+        return summary
     except Exception as e:
-        logger.error(f"Error getting YouTube video title: {e}")
-        video_title = ""
-
-    content = f"{video_title}\n\n{video_transcript}".strip()
-
-    summary = summarize_content(content, summary_focus)
-
-    return summary
+        logger.error(f"Error getting YouTube video content: {e}")
+        return f"ERROR in tool: {e}"

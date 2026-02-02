@@ -1,10 +1,10 @@
 from datetime import datetime
-from pathlib import Path
 
 import pytz
 from langchain.chat_models import init_chat_model
 from langchain_text_splitters import RecursiveCharacterTextSplitter
 
+from better_prompt.utils import load_prompt_template
 from gaia_agent.config import config
 from gaia_agent.logger import get_logger
 from gaia_agent.models import ContentSummaryOutput
@@ -20,27 +20,6 @@ def get_date(timezone: str = "UTC") -> str:
         current_datetime = datetime.now(pytz.UTC)
 
     return current_datetime.strftime("%A, %d.%m.%Y")
-
-
-def load_prompt_template(
-    template_path: str | Path, replacements: dict[str, str]
-) -> str:
-    """
-    Load a prompt template file and replace named fields.
-
-    Args:
-        template_path: Path to the template file.
-        replacements: Mapping of placeholder names to replacement strings.
-    """
-    path = Path(template_path)
-    raw_template = path.read_text(encoding="utf-8")
-
-    try:
-        return raw_template.format(**replacements)
-    except KeyError as exc:
-        missing = exc.args[0]
-        msg = f"Missing replacement for '{missing}' in prompt template {path}"
-        raise ValueError(msg) from exc
 
 
 def summarize_content(
